@@ -65,7 +65,7 @@
 
   const sectionHeader = (id, eyebrow, title, lead) => `
     <header class="section-header reveal">
-      <p class="eyebrow"><span class="eyebrow-slash">//</span> ${eyebrow}</p>
+      <p class="eyebrow">${eyebrow}</p>
       <h2 id="${id}-title">${title}</h2>
       ${lead ? `<p class="section-lead">${lead}</p>` : ""}
     </header>`;
@@ -86,7 +86,6 @@
   function renderHero() {
     const h = t.hero;
     $("#hero").innerHTML = `
-      <div class="hero-bg" aria-hidden="true"></div>
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="status-pill"><span class="status-dot" aria-hidden="true"></span>${h.status}</p>
@@ -99,9 +98,23 @@
             <a class="btn btn-ghost" href="#contacto">${icon("mail")} ${h.ctaContact}</a>
             <a class="btn btn-link" href="${PROFILE.cv}" download>${icon("download")} ${h.ctaCv}</a>
           </div>
-          <ul class="hero-stats">
-            ${h.stats.map((s) => `<li><strong>${s.value}</strong><span>${s.label}</span></li>`).join("")}
+        </div>
+        <div class="run">
+          <ul class="run-list">
+            ${h.stats
+              .map(
+                (s, i) => `
+              <li class="run-item" style="--i:${i}">
+                <span class="run-check">${icon("check")}</span>
+                <span class="run-label">${s.label}</span>
+                <strong class="run-value">${s.value.replace(/\+$/, '<span class="run-plus">+</span>')}</strong>
+              </li>`
+              )
+              .join("")}
           </ul>
+          <div class="run-foot" aria-hidden="true">
+            <span class="run-bar"><span></span></span>${h.stats.length}/${h.stats.length}
+          </div>
         </div>
       </div>`;
   }
@@ -171,18 +184,15 @@
               const end = current ? t.ui.present : job.end;
               return `
             <li class="timeline-item reveal ${current ? "is-current" : ""}">
-              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="job-aside">
+                <span class="job-date"><span class="status-dot" aria-hidden="true"></span>${job.start} — ${end}</span>
+                <span class="job-location">${icon("mapPin")} ${job.location}</span>
+              </div>
               <article class="job-card">
                 <header class="job-head">
-                  <div>
-                    <h3 class="job-role">${job.role}</h3>
-                    <p class="job-company">${job.company}</p>
-                    <p class="job-client">${job.client}</p>
-                  </div>
-                  <div class="job-meta">
-                    <span class="job-date">${job.start} — ${end}</span>
-                    <span class="job-location">${icon("mapPin")} ${job.location}</span>
-                  </div>
+                  <h3 class="job-role">${job.role}</h3>
+                  <p class="job-company">${job.company}</p>
+                  <p class="job-client">${job.client}</p>
                 </header>
                 <p class="job-summary">${job.summary}</p>
                 <p class="job-highlight">${icon("check")} ${job.highlight}</p>
