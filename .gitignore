@@ -1,11 +1,12 @@
-# Configuración local de Claude Code (no forma parte del sitio)
-.claude/
+# Configuración personal y local de Claude Code
+.claude/settings.local.json
+.claude/*.local.json
 
-# Sistema operativo / editores
+# Archivos locales
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 
 # Vercel
-.vercel
+.vercel/
