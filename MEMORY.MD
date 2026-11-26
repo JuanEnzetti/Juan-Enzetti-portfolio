@@ -15,4 +15,6 @@ dejarlo en la memoria.
   - Layout: columna de margen `--rail` con número de sección / fechas; skills y experiencia como filas con reglas, no tarjetas.
   - Hero: panel "corrida de tests" con los stats; es la única animación automática. Un "+" final en el valor se envuelve en `.run-plus` (más chico, fuera del flujo) para que los números queden alineados a la derecha.
 - Decisiones: `.reveal` quedó neutralizado en CSS (el JS sigue agregando la clase, pero no anima) para no tener fade en cada sección. Se quitaron `.hero-bg` (gradientes + grilla) y el `//` de los eyebrows.
+- Proyectos: "Diario de Estudio" (my-study-diary, SDD + Claude Code) va primero en `projects.repos`, justo después del destacado Demo-Playwright, que siempre queda primero (perfil orientado a IA Automation). La tarjeta del portfolio suma Claude Code, Agentes de IA, Skills y MCP. `.repo-grid` usa 2 columnas fijas (1 en ≤860 px) para que 4 tarjetas queden 2×2.
 - Errores a evitar: el preview cachea `styles.css`; forzar recarga (fetch con `cache: 'reload'`) antes de evaluar cambios.
+- Deploy: hasta el 2026-11-26 el proyecto de Vercel NO estaba conectado al repo (los deploys del 18/11 fueron manuales/CLI), por eso los push no se publicaban. Se conectó `JuanEnzetti/Juan-Enzetti-portfolio` y se desplegó `main` (08804fa). Si un push no aparece online, revisar primero Vercel → Settings → Git.

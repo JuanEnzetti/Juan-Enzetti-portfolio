@@ -378,7 +378,8 @@ img, svg { display: block; }
 .pipeline-icon { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
 .pipeline-step:last-child .pipeline-icon { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
 
-.repo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.repo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+@media (max-width: 860px) { .repo-grid { grid-template-columns: 1fr; } }
 .repo-card { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
 .repo-head { display: flex; align-items: flex-start; gap: 10px; color: var(--text-dim); }
 .repo-head .icon { margin-top: 3px; }

@@ -252,6 +252,13 @@ const CONTENT = {
       },
       repos: [
         {
+          title: "Diario de Estudio — Registro de sesiones con SDD",
+          repo: "https://github.com/JuanEnzetti/my-study-diary",
+          demo: "https://my-study-diary-iota.vercel.app",
+          stack: ["Claude Code", "Spec-Driven Development", "Agentes de IA", "MCP", "Prompt Engineering", "Ingeniería de contexto", "Harness Engineering", "JavaScript"],
+          text: "Web para registrar sesiones de estudio con racha, objetivo semanal y mapa de calor de 12 semanas. Desarrollada con Spec-Driven Development: cada funcionalidad tiene spec, plan y tareas antes del código, con agentes y comandos propios en Claude Code y 77 tests de la lógica pura con node:test. Sin dependencias ni build.",
+        },
+        {
           title: "Pronóstico — App del clima en tiempo real",
           repo: "https://github.com/JuanEnzetti/pronostico",
           demo: "https://pronostico-teal.vercel.app/",
@@ -268,8 +275,8 @@ const CONTENT = {
           title: "Juan Enzetti Portfolio",
           repo: "https://github.com/JuanEnzetti/Juan-Enzetti-portfolio",
           demo: "#top", // enlace interno: lleva al inicio de esta misma página
-          stack: ["HTML", "CSS", "JavaScript", "Git", "GitHub", "Vercel"],
-          text: "Sitio estático bilingüe (ES/EN) con modo claro/oscuro, diseño responsive y todo el contenido centralizado en un único archivo de datos. Sin frameworks ni build, accesible (foco visible, ARIA, movimiento reducido) y probado en mobile, tablet y desktop.",
+          stack: ["HTML", "CSS", "JavaScript", "Claude Code", "Agentes de IA", "Skills", "MCP", "Git", "GitHub", "Vercel"],
+          text: "Sitio estático bilingüe (ES/EN) con modo claro/oscuro, diseño responsive y todo el contenido centralizado en un único archivo de datos. Sin frameworks ni build, accesible (foco visible, ARIA, movimiento reducido) y probado en mobile, tablet y desktop. Desarrollado con Claude Code y un flujo de agentes (planificación, implementación y revisión de QA), skills propias de diseño y contenido, y MCP para verificar en el navegador.",
         },
       ],
       casesTitle: "Casos de estudio",
@@ -577,6 +584,13 @@ const CONTENT = {
       },
       repos: [
         {
+          title: "Study Diary — Session tracker built with SDD",
+          repo: "https://github.com/JuanEnzetti/my-study-diary",
+          demo: "https://my-study-diary-iota.vercel.app",
+          stack: ["Claude Code", "Spec-Driven Development", "AI agents", "MCP", "Prompt Engineering", "Context Engineering", "Harness Engineering", "JavaScript"],
+          text: "Web app to log study sessions, with streaks, a weekly goal and a 12-week heat map. Built with Spec-Driven Development: every feature gets a spec, a plan and tasks before any code, with custom agents and commands in Claude Code and 77 tests of the pure logic using node:test. No dependencies or build step.",
+        },
+        {
           title: "Pronóstico — Real-time weather app",
           repo: "https://github.com/JuanEnzetti/pronostico",
           demo: "https://pronostico-teal.vercel.app/",
@@ -593,8 +607,8 @@ const CONTENT = {
           title: "Juan Enzetti Portfolio",
           repo: "https://github.com/JuanEnzetti/Juan-Enzetti-portfolio",
           demo: "#top", // enlace interno: lleva al inicio de esta misma página
-          stack: ["HTML", "CSS", "JavaScript", "Git", "GitHub", "Vercel"],
-          text: "Bilingual (ES/EN) static site with light/dark mode, responsive design and all content centralized in a single data file. No frameworks or build step, accessible (visible focus, ARIA, reduced motion) and tested on mobile, tablet and desktop.",
+          stack: ["HTML", "CSS", "JavaScript", "Claude Code", "AI agents", "Skills", "MCP", "Git", "GitHub", "Vercel"],
+          text: "Bilingual (ES/EN) static site with light/dark mode, responsive design and all content centralized in a single data file. No frameworks or build step, accessible (visible focus, ARIA, reduced motion) and tested on mobile, tablet and desktop. Built with Claude Code and an agent workflow (planning, implementation and QA review), custom design and content skills, and MCP to verify in the browser.",
         },
       ],
       casesTitle: "Case studies",
