@@ -31,7 +31,7 @@ Dentro de `<head>` hay un script que aplica el tema guardado o el configurado po
 Cualquier modificación del contenido debe realizarse tanto en `es` como en `en`.
 - **`js/main.js`** — Contiene una IIFE que renderiza cada sección dentro de su contenedor vacío mediante funciones `renderX()`. Estas funciones utilizan template strings y un mapa de iconos SVG con estilo Lucide integrado (`ICON_PATHS` + `icon(name)`).
 Cuando se necesiten nuevos iconos, agregarlos a ese mapa en lugar de incorporar una biblioteca externa de iconos.
-El cambio de idioma (`applyLanguage`) vuelve a renderizar **todas** las secciones desde cero. Después, ejecuta nuevamente `bindDynamic()` (registra los event listeners de los elementos que se vuelven a renderizar, como los botones para copiar y los enlaces de navegación) y los `IntersectionObserver` (animación de aparición `.reveal` y resaltado del elemento activo en la navegación).
+El cambio de idioma (`applyLanguage`) vuelve a renderizar **todas** las secciones desde cero. Después, ejecuta nuevamente `bindDynamic()` (registra los event listeners de los elementos que se vuelven a renderizar, como los botones para copiar y los enlaces de navegación) y el `IntersectionObserver` de `observeSections()` (resaltado del elemento activo en la navegación).
 
 Por lo tanto:
 - Los event listeners de los elementos renderizados deben registrarse en `bindDynamic()`, no en `init()`. La función `init()` debe utilizarse únicamente para los controles estáticos del encabezado.

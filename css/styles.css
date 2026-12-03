@@ -93,18 +93,13 @@ p { margin: 0; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
 strong { color: var(--text); font-weight: 600; }
-code, pre { font-family: var(--font-mono); }
+code { font-family: var(--font-mono); }
 img, svg { display: block; }
 
 .icon { width: 18px; height: 18px; flex-shrink: 0; }
 .icon-sm { width: 14px; height: 14px; }
 
 .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 32px; }
-
-.sr-only {
-  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-}
 
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
@@ -459,13 +454,13 @@ img, svg { display: block; }
 .noscript { max-width: 640px; margin: 120px auto; padding: 24px; text-align: center; }
 .noscript a { color: var(--blue); }
 
-/* La aparición al hacer scroll queda desactivada a propósito:
-   el único movimiento automático es la "corrida" del hero. */
-.reveal { opacity: 1; }
-
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   :root { --rail: 150px; --rail-gap: 32px; }
+  /* 6 links + nombre entran en una línea hasta que aparece el menú mobile (860px) */
+  .nav-link, .brand-name { white-space: nowrap; }
+  .nav-link { padding: 8px; }
+  .nav-link.is-active::after { left: 8px; right: 8px; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }
   .run { max-width: 520px; }
   .about-grid { grid-template-columns: minmax(0, 1fr); gap: 48px; }

@@ -5,7 +5,7 @@
    2. Helpers
    3. Render de cada sección (usa CONTENT de content.js)
    4. Tema claro/oscuro, idioma, menú mobile
-   5. Animaciones al hacer scroll y nav activa
+   5. Nav activa al hacer scroll
    ============================================================= */
 
 (function () {
@@ -55,7 +55,6 @@
   /* ---------- 2. HELPERS ---------- */
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
-  const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // localStorage puede fallar (modo privado, cookies bloqueadas): siempre con try/catch
   const store = {
@@ -64,7 +63,7 @@
   };
 
   const sectionHeader = (id, eyebrow, title, lead) => `
-    <header class="section-header reveal">
+    <header class="section-header">
       <p class="eyebrow">${eyebrow}</p>
       <h2 id="${id}-title">${title}</h2>
       ${lead ? `<p class="section-lead">${lead}</p>` : ""}
@@ -125,11 +124,11 @@
       <div class="container">
         ${sectionHeader("sobre-mi", a.eyebrow, a.title)}
         <div class="about-grid">
-          <div class="about-text reveal">
+          <div class="about-text">
             ${a.paragraphs.map((p) => `<p>${p}</p>`).join("")}
             <p class="about-location">${icon("mapPin")} ${t.hero.location}</p>
           </div>
-          <aside class="focus-card reveal" aria-label="${a.focusTitle}">
+          <aside class="focus-card" aria-label="${a.focusTitle}">
             <h3>${a.focusTitle}</h3>
             <ul class="focus-list">
               ${a.focus
@@ -156,7 +155,7 @@
           ${s.groups
             .map(
               (g) => `
-            <article class="skill-card reveal">
+            <article class="skill-card">
               <div class="skill-head">
                 <span class="skill-icon">${icon(g.icon)}</span>
                 <div>
@@ -183,7 +182,7 @@
               const current = job.end === null;
               const end = current ? t.ui.present : job.end;
               return `
-            <li class="timeline-item reveal ${current ? "is-current" : ""}">
+            <li class="timeline-item ${current ? "is-current" : ""}">
               <div class="job-aside">
                 <span class="job-date"><span class="status-dot" aria-hidden="true"></span>${job.start} — ${end}</span>
                 <span class="job-location">${icon("mapPin")} ${job.location}</span>
@@ -215,7 +214,7 @@
       <div class="container">
         ${sectionHeader("proyectos", p.eyebrow, p.title, p.lead)}
 
-        <article class="project-featured reveal">
+        <article class="project-featured">
           <div class="project-featured-body">
             <span class="badge">${icon("sparkles")} ${f.badge}</span>
             <h3>${f.title}</h3>
@@ -243,7 +242,7 @@
           ${p.repos
             .map(
               (r) => `
-            <article class="repo-card reveal">
+            <article class="repo-card">
               <div class="repo-head">${icon("code")}<h3>${r.title}</h3></div>
               <p>${r.text}</p>
               ${chips(r.stack, "chips-sm")}
@@ -260,12 +259,12 @@
             .join("")}
         </div>
 
-        <h3 class="subheading reveal">${p.casesTitle}</h3>
+        <h3 class="subheading">${p.casesTitle}</h3>
         <div class="cases-grid">
           ${p.cases
             .map(
               (c) => `
-            <article class="case-card reveal">
+            <article class="case-card">
               <span class="case-tag">${c.tag}</span>
               <h4>${c.title}</h4>
               <dl>
@@ -287,7 +286,7 @@
     const card = (x, kind) => {
       const isStudy = kind === "study";
       return `
-      <li class="cred-card reveal ${isStudy ? "is-study" : ""}">
+      <li class="cred-card ${isStudy ? "is-study" : ""}">
         <div class="cred-top">
           <span class="cred-icon">${icon(isStudy ? "graduation" : "award")}</span>
           <span class="cred-kind">${isStudy ? e.kindStudy : e.kindCert}</span>
@@ -319,7 +318,7 @@
       </a>`;
     $("#contacto").innerHTML = `
       <div class="container">
-        <div class="contact-box reveal">
+        <div class="contact-box">
           ${sectionHeader("contacto", c.eyebrow, c.title, c.lead)}
           <div class="email-row">
             <a class="btn btn-primary btn-lg" href="mailto:${PROFILE.email}">${icon("mail")} ${PROFILE.email}</a>
@@ -403,7 +402,6 @@
     updateThemeButton();
     setMenu(false);
     bindDynamic();
-    observeReveal();
     observeSections();
   }
 
@@ -429,29 +427,9 @@
     $$(".nav-link").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   }
 
-  /* ---------- 5. SCROLL: APARICIÓN Y NAV ACTIVA ---------- */
+  /* ---------- 5. SCROLL: NAV ACTIVA ---------- */
 
-  let revealObserver, sectionObserver;
-
-  function observeReveal() {
-    const items = $$(".reveal");
-    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
-      items.forEach((el) => el.classList.add("is-visible"));
-      return;
-    }
-    if (revealObserver) revealObserver.disconnect();
-    revealObserver = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            revealObserver.unobserve(entry.target);
-          }
-        }),
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
-    );
-    items.forEach((el) => revealObserver.observe(el));
-  }
+  let sectionObserver;
 
   function observeSections() {
     if (!("IntersectionObserver" in window)) return;

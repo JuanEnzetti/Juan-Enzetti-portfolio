@@ -11,8 +11,6 @@
    ============================================================= */
 
 const PROFILE = {
-  name: "Juan Cruz Enzetti",
-  initials: "JE",
   email: "juancruzenzetti@gmail.com",
   linkedin: "https://www.linkedin.com/in/juanenzetti",
   linkedinLabel: "linkedin.com/in/juanenzetti",
@@ -49,6 +47,7 @@ const CONTENT = {
       { id: "skills", label: "Skills" },
       { id: "experiencia", label: "Experiencia" },
       { id: "proyectos", label: "Proyectos" },
+      { id: "formacion", label: "Formación" },
       { id: "contacto", label: "Contacto" },
     ],
 
@@ -339,7 +338,6 @@ const CONTENT = {
       title: "¿Hablamos de calidad?",
       lead: "Si tu equipo busca a alguien que piense en calidad desde el requerimiento hasta producción, escribime.",
       channels: {
-        email: "Email",
         linkedin: "LinkedIn",
         github: "GitHub",
         cv: "Currículum",
@@ -381,6 +379,7 @@ const CONTENT = {
       { id: "skills", label: "Skills" },
       { id: "experiencia", label: "Experience" },
       { id: "proyectos", label: "Projects" },
+      { id: "formacion", label: "Education" },
       { id: "contacto", label: "Contact" },
     ],
 
@@ -671,7 +670,6 @@ const CONTENT = {
       title: "Let's talk quality",
       lead: "If your team is looking for someone who thinks about quality from the requirement all the way to production, drop me a line.",
       channels: {
-        email: "Email",
         linkedin: "LinkedIn",
         github: "GitHub",
         cv: "Resume",

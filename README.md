@@ -37,7 +37,7 @@ Portafolio personal construido con **HTML, CSS y JavaScript puro**, sin framewor
 - **Formación y certificaciones unificadas** — una sola grilla de tarjetas, diferenciadas por tipo (título en azul, certificación en verde).
 - **Hover "encendido"** — las tarjetas arrancan con borde neutro y se iluminan al pasar el mouse o al navegar con teclado.
 - **Descarga de CV** en PDF desde el hero y la sección de contacto.
-- **Animaciones sutiles** con `IntersectionObserver` y navegación que resalta la sección activa.
+- **Animación del hero** tipo "corrida de tests" y navegación que resalta la sección activa con `IntersectionObserver`.
 - **Accesibilidad** — enlace "Saltar al contenido", foco visible, etiquetas ARIA y respeto por `prefers-reduced-motion`.
 - **SEO** — meta description, Open Graph y HTML semántico.
 
