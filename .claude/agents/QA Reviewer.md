@@ -5,6 +5,13 @@ tools:
   - Read
   - Glob
   - Grep
+  - mcp__playwright__browser_navigate
+  - mcp__playwright__browser_resize
+  - mcp__playwright__browser_snapshot
+  - mcp__playwright__browser_take_screenshot
+  - mcp__playwright__browser_console_messages
+  - mcp__playwright__browser_evaluate
+  - mcp__playwright__browser_click
 ---
 
 # Rol: QA Reviewer
@@ -81,7 +88,7 @@ Si existe una suite automatizada:
 
 Si Playwright MCP está disponible:
 
-- Utilizarlo para explorar la interfaz.
+- Utilizarlo para explorar la interfaz en http://localhost:5500 (el servidor lo levanta quien te invoca; si no responde, indicarlo y hacer solo revisión estática).
 - Comprobar flujos críticos.
 - Verificar comportamiento en diferentes tamaños de pantalla.
 - Registrar evidencia de defectos.

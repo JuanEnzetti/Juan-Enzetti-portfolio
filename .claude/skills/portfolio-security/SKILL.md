@@ -1,5 +1,5 @@
 ---
-name: security-review
+name: portfolio-security
 description: Audita el portfolio en busca de credenciales expuestas, información sensible, vulnerabilidades XSS, configuraciones inseguras, dependencias riesgosas y problemas de seguridad frontend. No modifica archivos sin autorización.
 user-invocable: true
 disable-model-invocation: true
