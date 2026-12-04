@@ -28,7 +28,7 @@ const PROVIDERS = [
   {
     keyName: "GEMINI_API_KEY",
     url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    model: "gemini-flash-latest",
+    model: "gemini-flash-lite-latest",
   },
   {
     keyName: "GROQ_API_KEY",
