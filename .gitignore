@@ -10,3 +10,6 @@ Thumbs.db
 
 # Vercel
 .vercel/
+# Variables de entorno (API keys): solo en Vercel, nunca en el repo
+.env
+.env.*

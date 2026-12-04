@@ -167,7 +167,7 @@ img, svg { display: block; }
 .nav { margin-left: auto; }
 .nav-list { display: flex; gap: 2px; }
 .nav-link {
-  position: relative; display: block; padding: 8px 12px;
+  position: relative; display: block; padding: 8px 12px; white-space: nowrap;
   color: var(--text-muted); font-size: 15px; font-weight: 500; transition: color 0.2s;
 }
 .nav-link:hover { color: var(--text); }
@@ -343,6 +343,7 @@ img, svg { display: block; }
 .repo-card,
 .case-card,
 .cred-card,
+.agent-panel,
 .contact-box { border: 1px solid var(--border); border-radius: var(--radius); }
 
 .project-featured {
@@ -395,6 +396,44 @@ img, svg { display: block; }
 .case-card dd { margin: 0; color: var(--text-muted); font-size: 15.5px; line-height: 1.55; }
 .case-card dd:last-of-type { color: var(--text); }
 
+/* ---------- Agentes de IA (lista en el margen, panel a la derecha) ---------- */
+.agents-lab {
+  display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); column-gap: var(--rail-gap);
+  align-items: start;
+}
+.agent-list { display: grid; gap: 8px; }
+.agent-tab {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent;
+  color: var(--text-muted); font: 600 15px/1.3 var(--font-sans); text-align: left; cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.agent-tab:hover { color: var(--text); border-color: var(--border-strong); }
+.agent-tab[aria-pressed="true"] { color: var(--text); border-color: var(--blue); background: var(--blue-soft); }
+.agent-icon { display: grid; color: var(--blue); }
+
+.agent-panel { min-width: 0; padding: 32px; background: var(--surface); box-shadow: var(--shadow); }
+.agent-head h3 { font-size: 1.4rem; letter-spacing: -0.02em; }
+.agent-head p { margin-top: 6px; color: var(--text-muted); }
+.agent-input-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px;
+  margin: 28px 0 8px;
+}
+.agent-input-head label { font-weight: 600; font-size: 15px; }
+.agent-example { padding: 0; border: 0; background: none; cursor: pointer; font-family: inherit; }
+.agent-panel textarea {
+  display: block; width: 100%; min-height: 140px; resize: vertical; padding: 14px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--bg); color: var(--text); font: 400 15px/1.5 var(--font-mono);
+}
+.agent-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+.agent-count { font: 500 13px var(--font-mono); color: var(--text-dim); }
+.agent-actions .btn:disabled { opacity: 0.6; cursor: progress; }
+.agent-output { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+.agent-output-title { font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+.agent-answer { color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.agent-disclaimer { margin-top: 20px; font-size: 13px; color: var(--text-dim); }
+
 /* ---------- Formación ---------- */
 /* Una sola grilla: títulos primero, luego certificaciones (2 + 7 = 3×3 en desktop) */
 .cred-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -416,13 +455,13 @@ img, svg { display: block; }
    Las tarjetas arrancan con borde neutro. Al pasar el mouse
    (o al navegar con teclado dentro de ellas) se ilumina con --glow:
    verde por defecto (certificaciones), azul en proyectos y títulos. */
-.project-featured, .repo-card, .case-card, .cred-card {
+.project-featured, .repo-card, .case-card, .cred-card, .agent-panel {
   --glow: var(--blue);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .cred-card { --glow: var(--accent); }
 .cred-card.is-study { --glow: var(--blue); }
-:is(.project-featured, .repo-card, .case-card, .cred-card):is(:hover, :focus-within) {
+:is(.project-featured, .repo-card, .case-card, .cred-card, .agent-panel):is(:hover, :focus-within) {
   border-color: var(--glow);
   box-shadow: 0 0 0 1px var(--glow);
 }
@@ -457,7 +496,7 @@ img, svg { display: block; }
 /* ---------- Responsive ---------- */
 @media (max-width: 1024px) {
   :root { --rail: 150px; --rail-gap: 32px; }
-  /* 6 links + nombre entran en una línea hasta que aparece el menú mobile (860px) */
+  /* Los links de la nav entran en una línea hasta que aparece el menú mobile (860px) */
   .nav-link, .brand-name { white-space: nowrap; }
   .nav-link { padding: 8px; }
   .nav-link.is-active::after { left: 8px; right: 8px; }
@@ -469,6 +508,11 @@ img, svg { display: block; }
   .cred-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* con 9 tarjetas en 2 columnas, la última ocupa todo el ancho para no dejar un hueco */
   .cred-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* Con 7 links el nombre no entra junto a la nav: queda solo el logo "JE" hasta el menú mobile */
+@media (min-width: 861px) and (max-width: 1024px) {
+  .brand-name { display: none; }
 }
 
 @media (max-width: 860px) {
@@ -492,6 +536,8 @@ img, svg { display: block; }
   .skill-head { margin-bottom: 14px; }
   .job-aside { flex-direction: row; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 14px; }
   .about-grid, .email-row, .contact-grid { margin-left: 0; }
+  .agents-lab { grid-template-columns: minmax(0, 1fr); row-gap: 16px; }
+  .agent-list { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
   .section { padding: 88px 0; }
 }
 
@@ -508,7 +554,8 @@ img, svg { display: block; }
   .section-header { margin-bottom: 36px; }
   .timeline-item { padding: 32px 0; }
   .job-role { font-size: 1.35rem; }
-  .project-featured, .repo-card, .case-card, .cred-card { padding: 22px; }
+  .project-featured, .repo-card, .case-card, .cred-card, .agent-panel { padding: 22px; }
+  .agent-actions .btn { flex: 1 1 auto; }
   .project-featured h3 { font-size: 1.5rem; }
   .case-card dl { grid-template-columns: minmax(0, 1fr); }
   .case-card dt { padding-bottom: 2px; }
