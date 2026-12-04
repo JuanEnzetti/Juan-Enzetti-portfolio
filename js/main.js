@@ -319,7 +319,9 @@
             </div>
             <div class="agent-output">
               <p class="agent-output-title">${a.outputTitle}</p>
-              <p class="agent-answer" id="agent-answer" aria-live="polite">${a.outputEmpty}</p>
+              <div class="agent-result" id="agent-result" aria-live="polite">
+                <p class="agent-placeholder">${a.outputEmpty}</p>
+              </div>
             </div>
             <p class="agent-disclaimer">${a.disclaimer}</p>
           </form>
@@ -327,34 +329,120 @@
       </div>`;
   }
 
+  const escapeHtml = (s) =>
+    s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+  // Markdown mínimo y seguro para la respuesta de la IA (que no es confiable):
+  // se escapa TODO el texto y recién después se aplican negrita, código, títulos y listas.
+  // No se generan enlaces ni atributos, así que no hay forma de inyectar HTML.
+  function renderMarkdown(text) {
+    const inline = (s) =>
+      escapeHtml(s)
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, "<code>$1</code>");
+    let html = "";
+    let list = null;
+    let para = [];
+    const flushPara = () => {
+      if (para.length) html += `<p>${para.join("<br>")}</p>`;
+      para = [];
+    };
+    const closeList = () => {
+      if (list) html += `</${list}>`;
+      list = null;
+    };
+
+    for (const raw of text.split("\n")) {
+      const line = raw.trim();
+      if (!line || /^([-*_])\1{2,}$/.test(line)) {
+        flushPara(); // una línea vacía no corta la lista: así "1." y "2." siguen en la misma
+        continue;
+      }
+      const bullet = line.match(/^[-*•]\s+(.*)$/);
+      const numbered = line.match(/^(\d+)[.)]\s+(.*)$/);
+      const heading = line.match(/^#{1,6}\s+(.*)$/);
+      if (bullet || numbered) {
+        flushPara();
+        const type = bullet ? "ul" : "ol";
+        if (list !== type) {
+          closeList();
+          // start: una lista numerada cortada por viñetas sigue desde su número
+          html += bullet ? "<ul>" : `<ol start="${Number(numbered[1])}">`;
+          list = type;
+        }
+        html += `<li>${inline(bullet ? bullet[1] : numbered[2])}</li>`;
+      } else {
+        closeList();
+        if (heading) {
+          flushPara();
+          html += `<h4>${inline(heading[1])}</h4>`;
+        } else {
+          para.push(inline(line));
+        }
+      }
+    }
+    flushPara();
+    closeList();
+    return html;
+  }
+
+  const formatSeconds = (ms) =>
+    `${(ms / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
+
+  let agentRun = 0; // invalida una respuesta en curso si el visitante cambia de agente
+
   async function runAgent(e) {
     e.preventDefault();
     const a = t.agents;
     const input = $("#agent-input");
-    const answer = $("#agent-answer");
+    const result = $("#agent-result");
     const submit = $('button[type="submit"]', e.currentTarget);
     const message = input.value.trim();
+    const showText = (text, cls) => {
+      result.innerHTML = `<p class="${cls}"></p>`;
+      result.firstChild.textContent = text;
+    };
     if (!message || message.length > AGENT_MAX_LENGTH) {
-      answer.textContent = a.errorInput;
+      showText(a.errorInput, "agent-error");
       return;
     }
 
+    const run = ++agentRun;
+    const started = Date.now();
     submit.disabled = true;
-    answer.textContent = a.running;
+    result.setAttribute("aria-busy", "true"); // los lectores de pantalla no leen cada tick del temporizador
+    result.innerHTML = `
+      <p class="agent-status">
+        <span class="agent-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        ${a.running} <span class="agent-timer">${formatSeconds(0)}</span>
+      </p>
+      <div class="agent-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>`;
+    const timer = setInterval(() => {
+      const el = $(".agent-timer", result); // ya no existe si se cambió de agente
+      if (el) el.textContent = formatSeconds(Date.now() - started);
+    }, 100);
+
     try {
       const res = await fetch("/api/agent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ agentId: a.items[agentIndex].id, message, lang }),
-        signal: AbortSignal.timeout(65000), // el servidor prueba hasta 3 proveedores de 20 s
+        signal: AbortSignal.timeout(80000), // el servidor prueba hasta 3 proveedores de 25 s
       });
       const data = await res.json().catch(() => ({}));
-      // La respuesta de la IA no es confiable: siempre como texto, nunca como HTML
-      if (res.ok && typeof data.text === "string") answer.textContent = data.text;
-      else answer.textContent = data.error === "invalid-input" ? a.errorInput : a.errorGeneric;
+      if (run !== agentRun) return;
+      if (res.ok && typeof data.text === "string") {
+        result.innerHTML = `
+          <p class="agent-meta">${icon("check", "icon-sm")} ${a.answeredIn} ${formatSeconds(Date.now() - started)}</p>
+          <div class="agent-answer">${renderMarkdown(data.text)}</div>`;
+      } else {
+        showText(data.error === "invalid-input" ? a.errorInput : a.errorGeneric, "agent-error");
+      }
     } catch (err) {
-      answer.textContent = a.errorGeneric;
+      if (run === agentRun) showText(a.errorGeneric, "agent-error");
     } finally {
+      clearInterval(timer);
+      result.removeAttribute("aria-busy");
       submit.disabled = false;
     }
   }
@@ -380,7 +468,8 @@
         $$(".agent-tab").forEach((x) => x.setAttribute("aria-pressed", String(x === tab)));
         $("#agent-name").textContent = agent.name;
         $("#agent-summary").textContent = agent.summary;
-        $("#agent-answer").textContent = t.agents.outputEmpty;
+        agentRun++; // descarta la respuesta del agente anterior si todavía no llegó
+        $("#agent-result").innerHTML = `<p class="agent-placeholder">${t.agents.outputEmpty}</p>`;
       })
     );
   }
