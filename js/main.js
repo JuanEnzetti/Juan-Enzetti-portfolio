@@ -45,6 +45,7 @@
     tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
     graduation: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
     award: '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+    user: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
   };
 
   function icon(name, cls) {
@@ -279,6 +280,111 @@
       </div>`;
   }
 
+  // Mismo límite que api/agent.js: el servidor rechaza mensajes más largos
+  const AGENT_MAX_LENGTH = 4000;
+  let agentIndex = 0; // se conserva al cambiar de idioma
+
+  function renderAgents() {
+    const a = t.agents;
+    const agent = a.items[agentIndex];
+    $("#agentes").innerHTML = `
+      <div class="container">
+        ${sectionHeader("agentes", a.eyebrow, a.title, a.lead)}
+        <div class="agents-lab">
+          <ul class="agent-list">
+            ${a.items
+              .map(
+                (x, i) => `
+              <li>
+                <button class="agent-tab" type="button" data-agent="${i}" aria-pressed="${i === agentIndex}">
+                  <span class="agent-icon">${icon(x.icon)}</span><span>${x.name}</span>
+                </button>
+              </li>`
+              )
+              .join("")}
+          </ul>
+          <form class="agent-panel" id="agent-form" novalidate>
+            <div class="agent-head">
+              <h3 id="agent-name">${agent.name}</h3>
+              <p id="agent-summary">${agent.summary}</p>
+            </div>
+            <div class="agent-input-head">
+              <label for="agent-input">${a.inputLabel}</label>
+              <button class="text-link agent-example" type="button">${a.useExample}</button>
+            </div>
+            <textarea id="agent-input" rows="6" maxlength="${AGENT_MAX_LENGTH}"></textarea>
+            <div class="agent-actions">
+              <span class="agent-count" id="agent-count">0 / ${AGENT_MAX_LENGTH}</span>
+              <button class="btn btn-primary" type="submit">${a.run} ${icon("arrowRight")}</button>
+            </div>
+            <div class="agent-output">
+              <p class="agent-output-title">${a.outputTitle}</p>
+              <p class="agent-answer" id="agent-answer" aria-live="polite">${a.outputEmpty}</p>
+            </div>
+            <p class="agent-disclaimer">${a.disclaimer}</p>
+          </form>
+        </div>
+      </div>`;
+  }
+
+  async function runAgent(e) {
+    e.preventDefault();
+    const a = t.agents;
+    const input = $("#agent-input");
+    const answer = $("#agent-answer");
+    const submit = $('button[type="submit"]', e.currentTarget);
+    const message = input.value.trim();
+    if (!message || message.length > AGENT_MAX_LENGTH) {
+      answer.textContent = a.errorInput;
+      return;
+    }
+
+    submit.disabled = true;
+    answer.textContent = a.running;
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ agentId: a.items[agentIndex].id, message, lang }),
+        signal: AbortSignal.timeout(65000), // el servidor prueba hasta 3 proveedores de 20 s
+      });
+      const data = await res.json().catch(() => ({}));
+      // La respuesta de la IA no es confiable: siempre como texto, nunca como HTML
+      if (res.ok && typeof data.text === "string") answer.textContent = data.text;
+      else answer.textContent = data.error === "invalid-input" ? a.errorInput : a.errorGeneric;
+    } catch (err) {
+      answer.textContent = a.errorGeneric;
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  function bindAgents() {
+    const form = $("#agent-form");
+    const input = $("#agent-input");
+    const count = $("#agent-count");
+    const updateCount = () => (count.textContent = `${input.value.length} / ${AGENT_MAX_LENGTH}`);
+
+    form.addEventListener("submit", runAgent);
+    input.addEventListener("input", updateCount);
+    $(".agent-example", form).addEventListener("click", () => {
+      input.value = t.agents.items[agentIndex].example;
+      updateCount();
+      input.focus();
+    });
+    // Cambiar de agente actualiza el panel sin re-renderizar: se conserva lo escrito
+    $$(".agent-tab").forEach((tab) =>
+      tab.addEventListener("click", () => {
+        agentIndex = Number(tab.dataset.agent);
+        const agent = t.agents.items[agentIndex];
+        $$(".agent-tab").forEach((x) => x.setAttribute("aria-pressed", String(x === tab)));
+        $("#agent-name").textContent = agent.name;
+        $("#agent-summary").textContent = agent.summary;
+        $("#agent-answer").textContent = t.agents.outputEmpty;
+      })
+    );
+  }
+
   function renderEducation() {
     const e = t.education;
     // Títulos y certificaciones comparten la misma grilla y la misma tarjeta;
@@ -396,6 +502,7 @@
     renderExperience();
     renderProjects();
     renderEducation();
+    renderAgents();
     renderContact();
     renderFooter();
 
@@ -425,6 +532,7 @@
     );
 
     $$(".nav-link").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+    bindAgents();
   }
 
   /* ---------- 5. SCROLL: NAV ACTIVA ---------- */
