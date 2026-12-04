@@ -15,8 +15,8 @@ const path = require("path");
 const vm = require("vm");
 
 const MAX_MESSAGE_LENGTH = 4000;
-const MAX_OUTPUT_TOKENS = 1000;
-const PROVIDER_TIMEOUT_MS = 20000;
+const MAX_OUTPUT_TOKENS = 2000;
+const PROVIDER_TIMEOUT_MS = 25000;
 
 const ALLOWED_ORIGINS = [
   "https://juan-enzetti-portfolio.vercel.app",
@@ -121,8 +121,8 @@ module.exports = async function handler(req, res) {
     systemPrompt =
       AGENTS[agentId](language) +
       `\n\n${GUARDRAIL}\nRespondé en ${language === "en" ? "inglés" : "español rioplatense"}. ` +
-      // El sitio muestra la respuesta como texto: el Markdown se vería crudo
-      "Usá texto plano, sin Markdown.";
+      // El sitio solo interpreta este Markdown mínimo (js/main.js → renderMarkdown)
+      "Sé conciso y concreto. Podés usar **negrita**, listas y títulos con #; sin tablas, enlaces ni HTML.";
   } catch (error) {
     console.error("agent: no se pudo armar el prompt:", error.message);
     return res.status(500).json({ error: "unavailable" });
